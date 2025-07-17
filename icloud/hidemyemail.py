@@ -5,13 +5,13 @@ import certifi
 
 
 class HideMyEmail:
-    base_url_v1 = "https://p68-maildomainws.icloud.com/v1/hme"
-    base_url_v2 = "https://p68-maildomainws.icloud.com/v2/hme"
+    base_url_v1 = "https://p122-maildomainws.icloud.com/v1/hme"
+    base_url_v2 = "https://p122-maildomainws.icloud.com/v2/hme"
     params = {
-        "clientBuildNumber": "2413Project28",
-        "clientMasteringNumber": "2413B20",
-        "clientId": "",
-        "dsid": "", # Directory Services Identifier (DSID) is a method of identifying AppleID accounts
+        "clientBuildNumber": "2524Project32",
+        "clientMasteringNumber": "2524B22",
+        "clientId": "70a2fdd7-c377-48bd-a865-e7725b2dfe69",
+        "dsid": "18856623321", # Directory Services Identifier (DSID) is a method of identifying AppleID accounts
     }
 
     def __init__(self, label: str = "rtuna's gen", cookies: str = ""):
