@@ -5,6 +5,7 @@ import click
 
 from main import generate
 from main import list
+from main import auto_run
 
 
 @click.group()
@@ -39,8 +40,25 @@ def listcommand(active, search):
         pass
 
 
+@click.command()
+@click.option(
+    "--count", default=5, help="How many emails to generate per iteration", type=int
+)
+@click.option(
+    "--interval", default=61, help="Interval in minutes between iterations", type=int
+)
+def autoruncommand(count: int, interval: int):
+    "Auto-run email generation every interval minutes"
+    loop = asyncio.new_event_loop()
+    try:
+        loop.run_until_complete(auto_run(count, interval))
+    except KeyboardInterrupt:
+        pass
+
+
 cli.add_command(listcommand, name="list")
 cli.add_command(generatecommand, name="generate")
+cli.add_command(autoruncommand, name="auto-run")
 
 if __name__ == "__main__":
     cli()

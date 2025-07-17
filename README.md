@@ -6,66 +6,100 @@ _You do need to have an active iCloud+ subscription to be able to generate iClou
 
 <p align="center"><img src="docs/example.png"></p>
 
-## Usage
+# iCloud Hide My Email Generator
 
-You can get prebuild binaries for Windows & ARM Macs from the [releases page](https://github.com/rtunazzz/hidemyemail-generator/releases). Follow the guide steps 1 & 2 below if you'd like to run it from source, otherwise you can skip to the 3rd step - set your cookie and run.
+A Python tool to generate iCloud Hide My Email addresses using the official iCloud API.
 
-Apple allows you to create 5 * # of people in your iCloud familly emails every 30 mins or so. From my experience, they cap the amount of iCloud emails you can generate at ~700.
+## Features
 
-## Setup
-> Python 3.12+ is required!
+- Generate iCloud Hide My Email addresses
+- Reserve generated emails for forwarding
+- List existing Hide My Email addresses
+- Auto-run mode for continuous generation
+- Rich console interface with progress indicators
 
-1. Clone this repository
+## Installation
 
-```bash
-git clone https://github.com/rtunazzz/hidemyemail-generator
-```
-
-2. Install requirements
-
+1. Clone the repository
+2. Install dependencies:
 ```bash
 pip install -r requirements.txt
 ```
 
-3. [Save your cookie string](https://github.com/rtunazzz/hidemyemail-generator#getting-icloud-cookie-string)
+## Setup
 
-   > You only need to do this once 🙂
+1. Create cookie files with your iCloud session cookies:
+   - `rafael.txt` - First cookie file
+   - `volatile.txt` - Second cookie file
 
-4. You can now run the gen with:
+2. Each cookie file should contain your iCloud session cookies (one per line)
 
+## Usage
 
-**on Mac:**
-
+### Generate emails manually
 ```bash
-python3 main.py
+python cli.py generate --count 5
 ```
 
-**on Windows:**
+### List existing emails
+```bash
+python cli.py list --active
+```
 
+### Auto-run mode (NEW!)
+Run the generator automatically every 45 minutes for 5 emails per iteration:
+```bash
+python cli.py auto-run
+```
+
+Customize the auto-run parameters:
+```bash
+python cli.py auto-run --count 10 --interval 30
+```
+
+This will:
+- Generate 10 emails per iteration
+- Wait 30 minutes between iterations
+- Process both `rafael.txt` and `volatile.txt` cookie files
+- Save generated emails to timestamped files
+
+### Direct execution
 ```bash
 python main.py
 ```
 
-## Getting iCloud cookie string
+## Auto-run Mode Details
 
-> There is more than one way how you can get the required cookie string but this one is _imo_ the simplest...
+The auto-run mode will:
+1. Process each cookie file (`rafael.txt` and `volatile.txt`)
+2. Generate the specified number of emails for each file
+3. Save emails to timestamped files (e.g., `emails_rafael_20241201_143022.txt`)
+4. Wait for the specified interval (default: 45 minutes)
+5. Repeat the process indefinitely
 
-1. Download [EditThisCookie](https://chrome.google.com/webstore/detail/editthiscookie/fngmhnnpilhplaeedifhccceomclgfbg) Chrome extension
+You can interrupt the auto-run at any time with Ctrl+C.
 
-2. Go to [EditThisCookie settings page](chrome-extension://fngmhnnpilhplaeedifhccceomclgfbg/options_pages/user_preferences.html) and set the preferred export format to `Semicolon separated name=value pairs`
+## Files
 
-<p align="center"><img src="docs/cookie-settings.png" width=70%></p>
+- `main.py` - Main application logic
+- `cli.py` - Command-line interface
+- `icloud/hidemyemail.py` - iCloud API client
+- `rafael.txt` - First cookie file
+- `volatile.txt` - Second cookie file
 
-3. Navigate to [iCloud settings](https://www.icloud.com/settings/) in your browser and log in
+## Output
 
-4. Click on the EditThisCookie extension and export cookies
+Generated emails are saved to:
+- `emails.txt` - For manual generation
+- `emails_[cookiefile]_[timestamp].txt` - For auto-run mode
 
-<p align="center"><img src="docs/export-cookies.png" width=70%></p>
+## Requirements
 
-5. Paste the exported cookies into a file named `cookie.txt`
+- Python 3.7+
+- aiohttp
+- rich
+- click
 
-# License
+## License
 
-Licensed under the MIT License - see the [LICENSE file](./LICENSE) for more details.
-
-Made by **[rtuna](https://twitter.com/rtunazzz)**.
+MIT License

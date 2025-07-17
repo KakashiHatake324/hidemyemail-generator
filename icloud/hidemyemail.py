@@ -11,7 +11,7 @@ class HideMyEmail:
         "clientBuildNumber": "2524Project32",
         "clientMasteringNumber": "2524B22",
         "clientId": "70a2fdd7-c377-48bd-a865-e7725b2dfe69",
-        "dsid": "18856623321", # Directory Services Identifier (DSID) is a method of identifying AppleID accounts
+        "dsid": "", # Directory Services Identifier (DSID) is a method of identifying AppleID accounts
     }
 
     def __init__(self, label: str = "rtuna's gen", cookies: str = ""):
@@ -34,7 +34,7 @@ class HideMyEmail:
                 "Connection": "keep-alive",
                 "Pragma": "no-cache",
                 "Cache-Control": "no-cache",
-                "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
+                "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
                 "Content-Type": "text/plain",
                 "Accept": "*/*",
                 "Sec-GPC": "1",
@@ -43,7 +43,7 @@ class HideMyEmail:
                 "Sec-Fetch-Mode": "cors",
                 "Sec-Fetch-Dest": "empty",
                 "Referer": "https://www.icloud.com/",
-                "Accept-Language": "en-US,en-GB;q=0.9,en;q=0.8,cs;q=0.7",
+                "Accept-Language": "en-US,en;q=0.9",
                 "Cookie": self.__cookies.strip(),
             },
             timeout=aiohttp.ClientTimeout(total=10),

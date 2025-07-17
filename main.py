@@ -1,6 +1,7 @@
 import asyncio
 import datetime
 import os
+import time
 from typing import Union, List, Optional
 import re
 
@@ -12,16 +13,21 @@ from rich.table import Table
 from icloud import HideMyEmail
 
 
-MAX_CONCURRENT_TASKS = 10
+MAX_CONCURRENT_TASKS = 5
 
 
 class RichHideMyEmail(HideMyEmail):
-    _cookie_file = "cookie.txt"
+    cf1 = "rafael.txt"
+    cf2 = "volatile.txt"
+    _cookie_file = cf1
 
-    def __init__(self):
+    def __init__(self, cookie_file=None):
         super().__init__()
         self.console = Console()
         self.table = Table()
+        
+        if cookie_file:
+            self._cookie_file = cookie_file
 
         if os.path.exists(self._cookie_file):
             # load in a cookie string from file
@@ -29,7 +35,7 @@ class RichHideMyEmail(HideMyEmail):
                 self.cookies = [line for line in f if not line.startswith("//")][0]
         else:
             self.console.log(
-                '[bold yellow][WARN][/] No "cookie.txt" file found! Generation might not work due to unauthorized access.'
+                f'[bold yellow][WARN][/] No "{self._cookie_file}" file found! Generation might not work due to unauthorized access.'
             )
 
     async def _generate_one(self) -> Union[str, None]:
@@ -79,7 +85,8 @@ class RichHideMyEmail(HideMyEmail):
             task = asyncio.ensure_future(self._generate_one())
             tasks.append(task)
 
-        return filter(lambda e: e is not None, await asyncio.gather(*tasks))
+        results = await asyncio.gather(*tasks)
+        return [result for result in results if result is not None]
 
     async def generate(self, count: Optional[int]) -> List[str]:
         try:
@@ -119,6 +126,8 @@ class RichHideMyEmail(HideMyEmail):
             return emails
         except KeyboardInterrupt:
             return []
+
+
 
     async def list(self, active: bool, search: str) -> None:
         gen_res = await self.list_email()
@@ -178,6 +187,75 @@ async def generate(count: Optional[int]) -> None:
 async def list(active: bool, search: str) -> None:
     async with RichHideMyEmail() as hme:
         await hme.list(active, search)
+
+
+async def auto_run(count: int = 5, interval_minutes: int = 45) -> None:
+    """Run auto-generation for both cookie files"""
+    cookie_files = ["rafael.txt", "volatile.txt", "hoops.txt"]
+    
+    iteration = 1
+    while True:
+        try:
+            console = Console()
+            console.rule(f"[bold green]Auto-run Iteration {iteration}[/]")
+            console.log(f"[bold blue]Starting generation at {datetime.datetime.now()}[/]")
+            
+            for cookie_file in cookie_files:
+                if os.path.exists(cookie_file):
+                    console.log(f"[bold blue]Processing {cookie_file}[/]")
+                    
+                    async with RichHideMyEmail(cookie_file) as hme:
+                        emails = []
+                        with console.status(f"[bold green]Generating {count} iCloud email(s) for {cookie_file}..."):
+                            attempts = 0
+                            max_attempts = 3  # Try up to 3 times per file
+                            while len(emails) < count and attempts < max_attempts:
+                                batch = await hme._generate(
+                                    min(count - len(emails), MAX_CONCURRENT_TASKS)
+                                )
+                                new_emails = [email for email in batch if email is not None]
+                                emails += new_emails
+                                attempts += 1
+                                
+                                # If no new emails were generated, break to avoid infinite loop
+                                if len(new_emails) == 0:
+                                    console.log(f"[bold yellow]No new emails generated for {cookie_file}, moving to next file[/]")
+                                    break
+
+                        if len(emails) > 0:
+                            # Save to a file with timestamp
+                            timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+                            filename = f"emails_{cookie_file.replace('.txt', '')}_{timestamp}.txt"
+                            
+                            with open(filename, "w") as f:
+                                f.write(os.linesep.join(emails) + os.linesep)
+
+                            console.log(
+                                f':star: Emails have been saved into "{filename}"'
+                            )
+
+                            console.log(
+                                f"[bold green]Success![/] Generated [bold green]{len(emails)}[/] email(s) for {cookie_file}"
+                            )
+                        else:
+                            console.log(f"[bold yellow]No emails were generated for {cookie_file}[/]")
+                else:
+                    console.log(f"[bold yellow]Cookie file {cookie_file} not found, skipping[/]")
+            
+            console.log(f"[bold blue]Completed iteration {iteration}. Waiting {interval_minutes} minutes until next iteration...[/]")
+            console.rule()
+            
+            # Wait for the specified interval
+            await asyncio.sleep(interval_minutes * 60)
+            iteration += 1
+            
+        except KeyboardInterrupt:
+            console.log("[bold red]Auto-run interrupted by user[/]")
+            break
+        except Exception as e:
+            console.log(f"[bold red]Error in auto-run: {str(e)}[/]")
+            console.log(f"[bold blue]Retrying in {interval_minutes} minutes...[/]")
+            await asyncio.sleep(interval_minutes * 60)
 
 
 if __name__ == "__main__":
