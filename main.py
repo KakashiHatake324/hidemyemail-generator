@@ -191,7 +191,7 @@ async def list(active: bool, search: str) -> None:
 
 async def auto_run(count: int = 5, interval_minutes: int = 45) -> None:
     """Run auto-generation for both cookie files"""
-    cookie_files = ["rafael.txt", "volatile.txt", "hoops.txt"]
+    cookie_files = ["rafael.txt", "volatile.txt", "hoops.txt", "jordany.txt"]
     
     iteration = 1
     while True:
